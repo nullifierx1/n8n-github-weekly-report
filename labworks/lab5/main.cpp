@@ -1,102 +1,100 @@
 #include <algorithm>
-#include <cstdint>
+#include <climits>
 #include <iostream>
-#include <limits>
-#include <memory>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
 struct Node {
     int value;
-    std::unique_ptr<Node> left;
-    std::unique_ptr<Node> right;
+    Node* left;
+    Node* right;
 };
 
-std::unique_ptr<Node> buildTree(const std::vector<int>& values, std::size_t start,
-                               std::size_t count, bool sorted) {
-    if (count == 0) {
+Node* buildTree(const std::vector<int>& values, int first, int last) {
+    if (first >= last) {
         return nullptr;
     }
-    const std::size_t leftCount = count / 2;
-    const std::size_t rootIndex = sorted ? start + leftCount : start;
-    const std::size_t leftStart = sorted ? start : start + 1;
-    return std::make_unique<Node>(Node{
-        values[rootIndex],
-        buildTree(values, leftStart, leftCount, sorted),
-        buildTree(values, start + leftCount + 1, count - leftCount - 1, sorted)
-    });
+    int middle = first + (last - first) / 2;
+    return new Node{values[middle], buildTree(values, first, middle),
+                    buildTree(values, middle + 1, last)};
 }
 
-void printTree(const Node* node, const std::string& indent = "",
-               const std::string& branch = "") {
+void printTree(const Node* node, int depth = 0) {
     if (!node) {
         return;
     }
-    printTree(node->right.get(), indent + "    ", "/-- ");
-    std::cout << indent << branch << node->value << '\n';
-    printTree(node->left.get(), indent + "    ", "\\-- ");
+    printTree(node->right, depth + 1);
+    std::cout << std::string(depth * 4, ' ') << node->value << '\n';
+    printTree(node->left, depth + 1);
 }
 
-std::uint64_t productMagnitude(const Node* node, std::uint64_t product, std::uint64_t limit) {
+void deleteTree(Node* node) {
+    if (node) {
+        deleteTree(node->left);
+        deleteTree(node->right);
+        delete node;
+    }
+}
+
+bool multiplyTree(const Node* node, unsigned long long& product, unsigned long long limit) {
     if (!node) {
-        return product;
+        return true;
     }
-    const std::int64_t value = node->value;
-    const auto factor = static_cast<std::uint64_t>(value < 0 ? -value : value);
-    if (factor != 0 && product > limit / factor) {
-        throw std::overflow_error("Result is outside the signed 64-bit range.");
+    long long value = node->value;
+    unsigned long long factor = value < 0 ? -value : value;
+    if (product > limit / factor) {
+        return false;
     }
-    product = productMagnitude(node->left.get(), product * factor, limit);
-    return productMagnitude(node->right.get(), product, limit);
-}
-
-std::int64_t calculateProduct(const Node* root, const std::vector<int>& values) {
-    if (std::find(values.begin(), values.end(), 0) != values.end()) {
-        return 0;
-    }
-    const bool negative = std::count_if(values.begin(), values.end(),
-                                        [](int value) { return value < 0; }) % 2 != 0;
-    const auto maxPositive = static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max());
-    const auto magnitude = productMagnitude(root, 1, maxPositive + negative);
-    if (magnitude > maxPositive) {
-        return std::numeric_limits<std::int64_t>::min();
-    }
-    const auto result = static_cast<std::int64_t>(magnitude);
-    return negative ? -result : result;
+    product *= factor;
+    return multiplyTree(node->left, product, limit) && multiplyTree(node->right, product, limit);
 }
 
 int main() {
-    std::cout << "Lab 5, variant 16: Find the product of all elements and build a binary search tree.\n";
-    int count = 0;
+    std::cout << "Lab 5, variant 16: Find the product of all elements and build a search tree.\n";
+    int count;
     std::cout << "Number of nodes: ";
     if (!(std::cin >> count) || count <= 0) {
-        std::cerr << "Enter a positive node count.\n";
         return 1;
     }
 
     std::vector<int> values(count);
-    std::cout << "Enter " << count << " integers: ";
+    bool hasZero = false;
+    bool negative = false;
+    std::cout << "Enter the integers: ";
     for (int& value : values) {
         if (!(std::cin >> value)) {
-            std::cerr << "Invalid integer.\n";
             return 1;
+        }
+        hasZero = hasZero || value == 0;
+        if (value < 0) {
+            negative = !negative;
         }
     }
 
-    auto root = buildTree(values, 0, values.size(), false);
+    Node* root = buildTree(values, 0, count);
     std::cout << "Balanced tree:\n";
-    printTree(root.get());
-    try {
-        const auto product = calculateProduct(root.get(), values);
-        std::cout << "Product: " << product << '\n';
-    } catch (const std::overflow_error& error) {
-        std::cout << "Product: " << error.what() << '\n';
+    printTree(root);
+
+    unsigned long long product = 1;
+    unsigned long long limit = static_cast<unsigned long long>(LLONG_MAX) + negative;
+    std::cout << "Product: ";
+    if (hasZero) {
+        std::cout << 0;
+    } else if (multiplyTree(root, product, limit)) {
+        if (negative) {
+            std::cout << '-';
+        }
+        std::cout << product;
+    } else {
+        std::cout << "outside the signed 64-bit range";
     }
+    std::cout << '\n';
+    deleteTree(root);
 
     std::sort(values.begin(), values.end());
     values.erase(std::unique(values.begin(), values.end()), values.end());
-    root = buildTree(values, 0, values.size(), true);
+    root = buildTree(values, 0, static_cast<int>(values.size()));
     std::cout << "Binary search tree:\n";
-    printTree(root.get());
+    printTree(root);
+    deleteTree(root);
 }
