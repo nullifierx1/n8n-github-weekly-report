@@ -1,13 +1,10 @@
-#include <cmath>
 #include <iostream>
-#include <sstream>
 #include <stdexcept>
-#include <string>
 
 class Hexagon {
 public:
     Hexagon(double side, double angle) : side(side), angle(angle) {
-        if (!std::isfinite(side) || side <= 0 || angle != 120) {
+        if (side <= 0 || angle != 120) {
             throw std::invalid_argument("Use a positive side and an angle of 120 degrees.");
         }
     }
@@ -24,20 +21,15 @@ private:
 int main() {
     std::cout << "Lab 4, variant 16: Handle invalid array indices and hexagon parameters.\n";
     const int array[] = {10, 20, 30, 40, 50};
-    std::string line;
-    do {
+    char again = 'Y';
+    while (again == 'Y' || again == 'y') {
+        int index;
         std::cout << "Array index (0-4): ";
-        if (!std::getline(std::cin, line)) {
-            break;
+        if (!(std::cin >> index)) {
+            return 1;
         }
 
         try {
-            std::istringstream input(line);
-            int index;
-            char extra;
-            if (!(input >> index) || input >> extra) {
-                throw std::invalid_argument("Enter an integer index.");
-            }
             if (index < 0 || index >= 5) {
                 throw std::out_of_range("Array index is out of range.");
             }
@@ -46,18 +38,14 @@ int main() {
             std::cout << error.what() << '\n';
         }
 
+        double side;
+        double angle;
         std::cout << "Hexagon side and angle: ";
-        if (!std::getline(std::cin, line)) {
-            break;
+        if (!(std::cin >> side >> angle)) {
+            return 1;
         }
 
         try {
-            std::istringstream input(line);
-            double side, angle;
-            char extra;
-            if (!(input >> side >> angle) || input >> extra) {
-                throw std::invalid_argument("Enter two numbers.");
-            }
             Hexagon hexagon(side, angle);
             hexagon.print();
         } catch (const std::exception& error) {
@@ -65,5 +53,8 @@ int main() {
         }
 
         std::cout << "Start again (Y/N)? ";
-    } while (std::getline(std::cin, line) && (line == "Y" || line == "y"));
+        if (!(std::cin >> again)) {
+            break;
+        }
+    }
 }

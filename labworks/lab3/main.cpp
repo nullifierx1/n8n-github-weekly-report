@@ -10,8 +10,10 @@ void printList(const Node* head) {
     if (!head) {
         std::cout << "(empty)";
     }
-    for (const Node* node = head; node; node = node->next) {
-        std::cout << node->value << (node->next ? " " : "");
+    const Node* current = head;
+    while (current != nullptr) {
+        std::cout << current->value << ' ';
+        current = current->next;
     }
     std::cout << '\n';
 }
@@ -26,8 +28,8 @@ void deleteList(Node* head) {
 
 int main() {
     std::cout << "Lab 3, variant 16: Delete even positions from a doubly linked list of doubles.\n";
-    char again;
-    do {
+    char again = 'Y';
+    while (again == 'Y' || again == 'y') {
         int count;
         std::cout << "Number of elements: ";
         if (!(std::cin >> count) || count < 0) {
@@ -57,18 +59,26 @@ int main() {
         std::cout << "Original list: ";
         printList(head);
 
-        for (Node* node = head; node && node->next; node = node->next) {
-            Node* removed = node->next;
-            node->next = removed->next;
-            if (node->next) {
-                node->next->prev = node;
+        Node* current = head;
+        while (current != nullptr && current->next != nullptr) {
+            Node* removed = current->next;
+            current->next = removed->next;
+
+            if (current->next != nullptr) {
+                current->next->prev = current;
             }
+
             delete removed;
+            current = current->next;
         }
 
         std::cout << "Result: ";
         printList(head);
         deleteList(head);
+
         std::cout << "Start again (Y/N)? ";
-    } while (std::cin >> again && (again == 'Y' || again == 'y'));
+        if (!(std::cin >> again)) {
+            break;
+        }
+    }
 }
