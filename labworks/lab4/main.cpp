@@ -23,10 +23,9 @@ int main() {
     char again = 'Y';
 
     while (again == 'Y' || again == 'y') {
-        int index;
+        int index = -1;
         std::cout << "Array index (0-4): ";
         std::cin >> index;
-        if (std::cin.fail()) return 1;
 
         try {
             if (index < 0 || index >= 5) {
@@ -37,11 +36,10 @@ int main() {
             std::cout << error.what() << '\n';
         }
 
-        double side;
-        double angle;
+        double side = 0;
+        double angle = 0;
         std::cout << "Hexagon side and angle: ";
         std::cin >> side >> angle;
-        if (std::cin.fail()) return 1;
 
         try {
             Hexagon hexagon(side, angle);
@@ -51,7 +49,7 @@ int main() {
         }
 
         std::cout << "Start again (Y/N)? ";
+        again = 'N';
         std::cin >> again;
-        if (std::cin.fail()) break;
     }
 }

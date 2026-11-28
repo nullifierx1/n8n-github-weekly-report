@@ -47,11 +47,11 @@ int treeProduct(const Node* node) {
 }
 
 int main() {
-    int count;
+    int count = 0;
     std::cout << "Number of nodes: ";
 	
     std::cin >> count;
-    if (std::cin.fail() || count <= 0) {
+    if (count <= 0) {
         return 1;
     }
 
@@ -59,9 +59,6 @@ int main() {
     std::cout << "Enter the integers: ";
     for (int& value : values) {
         std::cin >> value;
-        if (std::cin.fail()) {
-            return 1;
-        }
     }
 
     Node* root = buildTree(values, 0, count);

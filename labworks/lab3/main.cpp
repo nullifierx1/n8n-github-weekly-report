@@ -29,11 +29,11 @@ void deleteList(Node* head) {
 int main() {
     char again = 'Y';
     while (again == 'Y' || again == 'y') {
-        int count;
+        int count = 0;
 
         std::cout << "Number of elements: ";
         std::cin >> count;
-        if (std::cin.fail() || count < 0) return 1;
+        if (count < 0) return 1;
 
         Node* head = nullptr;
         Node* tail = nullptr;
@@ -41,12 +41,8 @@ int main() {
 			std::cout << "Enter the elements: ";
 
         for (int i = 0; i < count; ++i) {
-            double value;
+            double value = 0;
             std::cin >> value;
-            if (std::cin.fail()) {
-                deleteList(head);
-                return 1;
-            }
 
             Node* node = new Node{value, tail, nullptr};
 
@@ -76,7 +72,7 @@ int main() {
         deleteList(head);
 
         std::cout << "Start again (Y/N)? ";
+        again = 'N';
         std::cin >> again;
-        if (std::cin.fail()) break;
     }
 }
