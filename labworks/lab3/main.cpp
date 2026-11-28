@@ -7,14 +7,14 @@ struct Node {
 };
 
 void printList(const Node* head) {
-    if (!head) {
-        std::cout << "(empty)";
-    }
+    if (!head) std::cout << "(empty)";
+
     const Node* current = head;
     while (current != nullptr) {
         std::cout << current->value << ' ';
         current = current->next;
     }
+	
     std::cout << '\n';
 }
 
@@ -27,32 +27,31 @@ void deleteList(Node* head) {
 }
 
 int main() {
-    std::cout << "Lab 3, variant 16: Delete even positions from a doubly linked list of doubles.\n";
     char again = 'Y';
     while (again == 'Y' || again == 'y') {
         int count;
+
         std::cout << "Number of elements: ";
-        if (!(std::cin >> count) || count < 0) {
-            return 1;
-        }
+        std::cin >> count;
+        if (std::cin.fail() || count < 0) return 1;
 
         Node* head = nullptr;
         Node* tail = nullptr;
-        if (count > 0) {
-            std::cout << "Enter the elements: ";
-        }
+        if (count > 0) 
+			std::cout << "Enter the elements: ";
+
         for (int i = 0; i < count; ++i) {
             double value;
-            if (!(std::cin >> value)) {
+            std::cin >> value;
+            if (std::cin.fail()) {
                 deleteList(head);
                 return 1;
             }
+
             Node* node = new Node{value, tail, nullptr};
-            if (tail) {
-                tail->next = node;
-            } else {
-                head = node;
-            }
+
+            if (tail) tail->next = node;
+            else head = node;
             tail = node;
         }
 
@@ -77,8 +76,7 @@ int main() {
         deleteList(head);
 
         std::cout << "Start again (Y/N)? ";
-        if (!(std::cin >> again)) {
-            break;
-        }
+        std::cin >> again;
+        if (std::cin.fail()) break;
     }
 }

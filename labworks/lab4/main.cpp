@@ -19,15 +19,14 @@ private:
 };
 
 int main() {
-    std::cout << "Lab 4, variant 16: Handle invalid array indices and hexagon parameters.\n";
     const int array[] = {10, 20, 30, 40, 50};
     char again = 'Y';
+
     while (again == 'Y' || again == 'y') {
         int index;
         std::cout << "Array index (0-4): ";
-        if (!(std::cin >> index)) {
-            return 1;
-        }
+        std::cin >> index;
+        if (std::cin.fail()) return 1;
 
         try {
             if (index < 0 || index >= 5) {
@@ -41,9 +40,8 @@ int main() {
         double side;
         double angle;
         std::cout << "Hexagon side and angle: ";
-        if (!(std::cin >> side >> angle)) {
-            return 1;
-        }
+        std::cin >> side >> angle;
+        if (std::cin.fail()) return 1;
 
         try {
             Hexagon hexagon(side, angle);
@@ -53,8 +51,7 @@ int main() {
         }
 
         std::cout << "Start again (Y/N)? ";
-        if (!(std::cin >> again)) {
-            break;
-        }
+        std::cin >> again;
+        if (std::cin.fail()) break;
     }
 }

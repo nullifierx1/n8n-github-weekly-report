@@ -10,22 +10,21 @@ struct Node {
 };
 
 Node* buildTree(const std::vector<int>& values, int first, int last) {
-    if (first >= last) {
-        return nullptr;
-    }
+    if (first >= last) return nullptr;
 
     int middle = first + (last - first) / 2;
     Node* node = new Node;
+
     node->value = values[middle];
     node->left = buildTree(values, first, middle);
     node->right = buildTree(values, middle + 1, last);
+
     return node;
 }
 
 void printTree(const Node* node, int depth = 0) {
-    if (!node) {
-        return;
-    }
+    if (!node) return;
+
     printTree(node->right, depth + 1);
     std::cout << std::string(depth * 4, ' ') << node->value << '\n';
     printTree(node->left, depth + 1);
@@ -40,9 +39,7 @@ void deleteTree(Node* node) {
 }
 
 int treeProduct(const Node* node) {
-    if (node == nullptr) {
-        return 1;
-    }
+    if (node == nullptr) return 1;
 
     int leftProduct = treeProduct(node->left);
     int rightProduct = treeProduct(node->right);
@@ -50,17 +47,19 @@ int treeProduct(const Node* node) {
 }
 
 int main() {
-    std::cout << "Lab 5, variant 16: Find the product of all elements and build a search tree.\n";
     int count;
     std::cout << "Number of nodes: ";
-    if (!(std::cin >> count) || count <= 0) {
+	
+    std::cin >> count;
+    if (std::cin.fail() || count <= 0) {
         return 1;
     }
 
     std::vector<int> values(count);
     std::cout << "Enter the integers: ";
     for (int& value : values) {
-        if (!(std::cin >> value)) {
+        std::cin >> value;
+        if (std::cin.fail()) {
             return 1;
         }
     }
